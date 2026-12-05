@@ -6,8 +6,8 @@ class MPCController:
         self.env = env
         self.N = N  # Prediction horizon
         
-        self.Ae = np.vstack((np.hstack((env.ad, np.zeros((2,2)))),np.hstack((env.cd*env.ad, env.cd))))
-        self.Be = np.vstack((env.bd,env.cd*env.bd))
+        self.Ae = np.vstack((np.hstack((env.ad, np.zeros((2,2)))),np.hstack((env.cd@env.ad, env.cd))))
+        self.Be = np.vstack((env.bd,env.cd@env.bd))
         self.Ce = np.hstack((np.zeros((2,2)), np.eye(2)))
         
         # Initialize previous state and input vector

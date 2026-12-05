@@ -86,7 +86,11 @@ class EnvPMSM(gym.Env):
         # Measurement noise
         SNR = 40 # [dB]
         noise_gain = 1/np.power(10,SNR/20)
-        e = np.random.normal(0, noise_gain) if self.meas_noise else 0
+        # Independent draw per axis, from the env's own seeded generator
+        if self.meas_noise:
+            e_d, e_q = self.np_random.normal(0.0, noise_gain, size=2)
+        else:
+            e_d, e_q = 0.0, 0.0
 
         # Denormalize action
         action_vdq = self.vdq_max * action
@@ -107,13 +111,16 @@ class EnvPMSM(gym.Env):
         id_next_norm = id_next / self.i_max
         iq_next_norm = iq_next / self.i_max
         # Adding measurement noise
-        id_meas_norm = id_next_norm + e
-        iq_meas_norm = iq_next_norm + e
+        id_meas_norm = id_next_norm + e_d
+        iq_meas_norm = iq_next_norm + e_q
         
         # Observation: [id, iq, Te]
         obs = np.array([id_meas_norm, iq_meas_norm, self.te_ref_norm], dtype=np.float32)
 
-        terminated = True if self.steps == self.max_steps - 1 else False
+        # Reaching max_steps is a time limit, not a real terminal state: report it
+        # as truncation so the critic keeps bootstrapping through the episode end.
+        truncated  = True if self.steps == self.max_steps - 1 else False
+        terminated = False
         
         # Reward functions:
         # task 2.b torque tracking
@@ -135,7 +142,7 @@ class EnvPMSM(gym.Env):
         # Increase simulations steps
         self.steps += 1
 
-        return obs, reward, terminated, False, {}
+        return obs, reward, terminated, truncated, {}
 
     def reset(self, *, seed = None, options = None):
         super().reset(seed=seed)
