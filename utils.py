@@ -257,7 +257,8 @@ def run_simulation(envs, controller, controller_type, metrics, figsize, sim_step
         while not done and step < sim_steps:
 
             reference = np.array([id_ref, iq_ref])
-            state = state_norm * base_env.i_max
+            # Observation is [id, iq, te_ref] since task 2.a — PI and MPC only see the currents
+            state = np.asarray(state_norm).flatten()[:2] * base_env.i_max
 
             if controller_type == "QL":
                 discrete_action = controller.greedy_policy(discrete_state)

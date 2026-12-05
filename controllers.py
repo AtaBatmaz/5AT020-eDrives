@@ -114,8 +114,8 @@ class MPCController:
         Q, q = self.cost_function_matrices(yref)
         M, n = self.restriction_matrices(umin, umax, dumin, dumax, ymin, ymax)
         
-        # du = solve_qp(Q,q,M,n, solver="osqp")
-        du = solve_qp(Q,q, solver="osqp")
+        du = solve_qp(Q,q,M,n, solver="osqp")
+        # du = solve_qp(Q,q, solver="osqp")
         u  = np.array([du[0:2]]).T + self.u_old;
         self.u_old = u;
 
